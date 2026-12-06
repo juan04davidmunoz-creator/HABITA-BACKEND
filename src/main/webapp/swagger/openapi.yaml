@@ -1,0 +1,92 @@
+openapi: 3.0.3
+info:
+  title: API HABITA
+  description: Sistema de gestión y reservación de habitaciones.
+  version: 1.0.0
+servers:
+  - url: https://habita-app-msby.onrender.com/HABITA
+    description: Servidor de producción (Render)
+  - url: /HABITA
+    description: Servidor local
+tags:
+  - name: Habitaciones
+  - name: Reservas
+paths:
+  /api/habitaciones:
+    get:
+      tags: [Habitaciones]
+      summary: Listar habitaciones
+      responses:
+        "200":
+          description: Lista de habitaciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habitacion"
+        "500":
+          description: Error al consultar la base de datos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/reservas:
+    get:
+      tags: [Reservas]
+      summary: Listar reservas
+      responses:
+        "200":
+          description: Lista de reservas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reserva"
+        "500":
+          description: Error al consultar la base de datos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Habitacion:
+      type: object
+      properties:
+        numero:
+          type: integer
+          example: 101
+        idTipo:
+          type: integer
+          example: 1
+        precio:
+          type: number
+          example: 120000.0
+        estado:
+          type: string
+          enum: [disponible, ocupada]
+          example: disponible
+    Reserva:
+      type: object
+      properties:
+        id:
+          type: integer
+        numeroHabitacion:
+          type: integer
+        fechaEntrada:
+          type: string
+          format: date
+        fechaSalida:
+          type: string
+          format: date
+    Error:
+      type: object
+      properties:
+        exito:
+          type: boolean
+          example: false
+        mensaje:
+          type: string
+          example: No fue posible consultar las habitaciones.

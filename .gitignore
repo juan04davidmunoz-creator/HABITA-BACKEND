@@ -1,0 +1,11 @@
+target/
+*.respaldo
+*.log
+.idea/
+.vscode/
+*.iml
+.env
+
+.vercel
+.env*
+!.env.example
