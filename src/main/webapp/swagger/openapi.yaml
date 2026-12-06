@@ -1,55 +1,167 @@
 openapi: 3.0.3
+
 info:
   title: API HABITA
-  description: Sistema de gestión y reservación de habitaciones.
+  description: API REST para la gestión y reservación de habitaciones, reservas, pagos y autenticación de usuarios.
   version: 1.0.0
+
 servers:
   - url: https://habita-app-msby.onrender.com/HABITA
     description: Servidor de producción (Render)
   - url: /HABITA
-    description: Servidor local
+    description: Servidor local HABITA
+
 tags:
   - name: Habitaciones
   - name: Reservas
+  - name: Pagos
+  - name: Autenticación
+
 paths:
   /api/habitaciones:
     get:
-      tags: [Habitaciones]
-      summary: Listar habitaciones
+      tags:
+        - Habitaciones
+      summary: Consultar habitaciones
       responses:
-        "200":
+        '200':
           description: Lista de habitaciones
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Habitacion"
-        "500":
-          description: Error al consultar la base de datos
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
+                  $ref: '#/components/schemas/Habitacion'
+        '500':
+          description: Error interno del servidor
+    post:
+      tags:
+        - Habitaciones
+      summary: Registrar una habitación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaHabitacion'
+      responses:
+        '201':
+          description: Habitación creada correctamente
+        '400':
+          description: Datos inválidos
+        '409':
+          description: La habitación ya existe
+        '500':
+          description: Error interno del servidor
+
   /api/reservas:
     get:
-      tags: [Reservas]
-      summary: Listar reservas
+      tags:
+        - Reservas
+      summary: Consultar reservas
       responses:
-        "200":
+        '200':
           description: Lista de reservas
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/Reserva"
-        "500":
-          description: Error al consultar la base de datos
+                  $ref: '#/components/schemas/Reserva'
+        '500':
+          description: Error interno del servidor
+    post:
+      tags:
+        - Reservas
+      summary: Registrar una reserva
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaReserva'
+      responses:
+        '201':
+          description: Reserva creada correctamente
+        '400':
+          description: Datos inválidos
+        '409':
+          description: Habitación no disponible
+        '500':
+          description: Error interno del servidor
+
+  /api/pagos:
+    get:
+      tags:
+        - Pagos
+      summary: Consultar pagos
+      responses:
+        '200':
+          description: Lista de pagos
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pago'
+        '500':
+          description: Error interno del servidor
+    post:
+      tags:
+        - Pagos
+      summary: Registrar un pago
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoPago'
+      responses:
+        '201':
+          description: Pago registrado correctamente
+        '400':
+          description: Datos inválidos
+        '500':
+          description: Error interno del servidor
+
+  /api/auth/registro:
+    post:
+      tags:
+        - Autenticación
+      summary: Registrar un usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registro'
+      responses:
+        '201':
+          description: Usuario registrado correctamente
+        '400':
+          description: Datos inválidos
+        '409':
+          description: El correo ya está registrado
+
+  /api/auth/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Autenticación exitosa
+        '400':
+          description: Datos incompletos
+        '401':
+          description: Credenciales incorrectas
+
 components:
   schemas:
     Habitacion:
@@ -60,33 +172,169 @@ components:
           example: 101
         idTipo:
           type: integer
+          nullable: true
           example: 1
         precio:
           type: number
-          example: 120000.0
+          format: double
+          example: 80000
         estado:
           type: string
-          enum: [disponible, ocupada]
-          example: disponible
+          example: Disponible
+
+    NuevaHabitacion:
+      type: object
+      required:
+        - numero
+        - precio
+        - estado
+      properties:
+        numero:
+          type: integer
+          example: 105
+        idTipo:
+          type: integer
+          nullable: true
+          example: 1
+        precio:
+          type: number
+          format: double
+          example: 90000
+        estado:
+          type: string
+          example: Disponible
+
     Reserva:
       type: object
       properties:
-        id:
+        idReserva:
           type: integer
+          example: 7
+        idUsuario:
+          type: integer
+          example: 6
         numeroHabitacion:
           type: integer
+          example: 202
         fechaEntrada:
           type: string
           format: date
+          example: '2026-12-15'
         fechaSalida:
           type: string
           format: date
-    Error:
+          example: '2026-12-17'
+        estado:
+          type: string
+          example: confirmada
+        nombreUsuario:
+          type: string
+          nullable: true
+          example: Juan
+
+    NuevaReserva:
+      type: object
+      required:
+        - idUsuario
+        - numeroHabitacion
+        - fechaEntrada
+        - fechaSalida
+      properties:
+        idUsuario:
+          type: integer
+          example: 6
+        numeroHabitacion:
+          type: integer
+          example: 202
+        fechaEntrada:
+          type: string
+          format: date
+          example: '2026-12-15'
+        fechaSalida:
+          type: string
+          format: date
+          example: '2026-12-17'
+
+    Pago:
       type: object
       properties:
-        exito:
-          type: boolean
-          example: false
-        mensaje:
+        idPago:
+          type: integer
+          example: 4
+        idReserva:
+          type: integer
+          example: 7
+        metodoPago:
           type: string
-          example: No fue posible consultar las habitaciones.
+          example: transferencia
+        valor:
+          type: number
+          example: 240000
+        fechaPago:
+          type: string
+          format: date
+          example: '2026-12-06'
+        estado:
+          type: string
+          example: pendiente
+
+    NuevoPago:
+      type: object
+      required:
+        - idReserva
+        - metodoPago
+        - valor
+        - fechaPago
+        - estado
+      properties:
+        idReserva:
+          type: integer
+          example: 7
+        metodoPago:
+          type: string
+          example: transferencia
+        valor:
+          type: number
+          example: 240000
+        fechaPago:
+          type: string
+          format: date
+          example: '2026-12-06'
+        estado:
+          type: string
+          example: pendiente
+
+    Registro:
+      type: object
+      required:
+        - nombre
+        - correo
+        - contrasena
+      properties:
+        nombre:
+          type: string
+          example: Juan David
+        correo:
+          type: string
+          format: email
+          example: juan@example.com
+        contrasena:
+          type: string
+          format: password
+          minLength: 8
+          example: ClaveSegura123
+
+    Login:
+      type: object
+      required:
+        - correo
+        - contrasena
+      properties:
+        correo:
+          type: string
+          format: email
+          example: juan@example.com
+        contrasena:
+          type: string
+          format: password
+          example: ClaveSegura123
