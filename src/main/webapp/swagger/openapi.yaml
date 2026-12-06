@@ -2,20 +2,18 @@ openapi: 3.0.3
 
 info:
   title: API HABITA
-  description: API REST para la gestión y reservación de habitaciones, reservas, pagos y autenticación de usuarios.
+  description: API REST para la gestiÃ³n y reservaciÃ³n de habitaciones, reservas, pagos y autenticaciÃ³n de usuarios.
   version: 1.0.0
 
 servers:
-  - url: https://habita-app-msby.onrender.com/HABITA
-    description: Servidor de producción (Render)
   - url: /HABITA
-    description: Servidor local HABITA
+    description: Servidor de la aplicación (local o Render)
 
 tags:
   - name: Habitaciones
   - name: Reservas
   - name: Pagos
-  - name: Autenticación
+  - name: AutenticaciÃ³n
 
 paths:
   /api/habitaciones:
@@ -37,7 +35,7 @@ paths:
     post:
       tags:
         - Habitaciones
-      summary: Registrar una habitación
+      summary: Registrar una habitaciÃ³n
       requestBody:
         required: true
         content:
@@ -46,11 +44,11 @@ paths:
               $ref: '#/components/schemas/NuevaHabitacion'
       responses:
         '201':
-          description: Habitación creada correctamente
+          description: HabitaciÃ³n creada correctamente
         '400':
-          description: Datos inválidos
+          description: Datos invÃ¡lidos
         '409':
-          description: La habitación ya existe
+          description: La habitaciÃ³n ya existe
         '500':
           description: Error interno del servidor
 
@@ -84,9 +82,9 @@ paths:
         '201':
           description: Reserva creada correctamente
         '400':
-          description: Datos inválidos
+          description: Datos invÃ¡lidos
         '409':
-          description: Habitación no disponible
+          description: HabitaciÃ³n no disponible
         '500':
           description: Error interno del servidor
 
@@ -120,14 +118,14 @@ paths:
         '201':
           description: Pago registrado correctamente
         '400':
-          description: Datos inválidos
+          description: Datos invÃ¡lidos
         '500':
           description: Error interno del servidor
 
   /api/auth/registro:
     post:
       tags:
-        - Autenticación
+        - AutenticaciÃ³n
       summary: Registrar un usuario
       requestBody:
         required: true
@@ -139,15 +137,15 @@ paths:
         '201':
           description: Usuario registrado correctamente
         '400':
-          description: Datos inválidos
+          description: Datos invÃ¡lidos
         '409':
-          description: El correo ya está registrado
+          description: El correo ya estÃ¡ registrado
 
   /api/auth/login:
     post:
       tags:
-        - Autenticación
-      summary: Iniciar sesión
+        - AutenticaciÃ³n
+      summary: Iniciar sesiÃ³n
       requestBody:
         required: true
         content:
@@ -156,7 +154,7 @@ paths:
               $ref: '#/components/schemas/Login'
       responses:
         '200':
-          description: Autenticación exitosa
+          description: AutenticaciÃ³n exitosa
         '400':
           description: Datos incompletos
         '401':
